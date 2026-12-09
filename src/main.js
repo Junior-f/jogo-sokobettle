@@ -11,7 +11,6 @@ import {
   criarBesouro,
 } from "./visual.js";
 
-// Inicia a tela do jogo
 kaplay({
   width: 256,
   height: 144,
