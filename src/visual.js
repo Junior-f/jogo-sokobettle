@@ -1,64 +1,65 @@
 export const TAMANHO_BLOCO = 16;
 
 export function carregarImagens() {
-  loadSprite("bean", "sprites/bean.png");
-  // Quando a Jannyelle entregar as artes, você descomenta aqui:
-  // loadSprite("besouro", "sprites/besouro.png");
-  // loadSprite("bola", "sprites/bola.png");
-  // loadSprite("bemtevi", "sprites/bemtevi.png");
-  // loadSprite("parede", "sprites/arvore.png");
-  // loadSprite("bloco", "sprites/tronco.png");
-  // loadSprite("saida", "sprites/toca.png");
+  // Recorta a imagem cenario1.png em 5 colunas e 4 linhas
+  loadSprite("tiles", "sprites/cenario1.png", {
+    sliceX: 5,
+    sliceY: 4,
+    anims: {
+      besouroAndar: { from: 16, to: 18, loop: true, speed: 8 },
+      bolaRolar: { from: 7, to: 8, loop: false, speed: 6 },
+    },
+  });
+}
+
+export function criarChao(coluna, linha) {
+  return add([
+    sprite("tiles", { frame: 0 }), // Grama
+    pos(coluna * TAMANHO_BLOCO, linha * TAMANHO_BLOCO),
+    z(-2),
+  ]);
 }
 
 export function criarParede(coluna, linha) {
   return add([
-    rect(TAMANHO_BLOCO, TAMANHO_BLOCO), // Trocar por: sprite("parede")
+    sprite("tiles", { frame: 2 }), // Bloco de parede
     pos(coluna * TAMANHO_BLOCO, linha * TAMANHO_BLOCO),
-    color(25, 65, 25),
-    outline(1, rgb(15, 40, 15)),
   ]);
 }
 
 export function criarSaida(coluna, linha) {
   return add([
-    rect(TAMANHO_BLOCO, TAMANHO_BLOCO), // Trocar por: sprite("saida")
+    sprite("tiles", { frame: 6 }), // Ninho amarelo
     pos(coluna * TAMANHO_BLOCO, linha * TAMANHO_BLOCO),
-    color(210, 180, 50),
+    z(-1),
   ]);
 }
 
 export function criarBlocoMovel(coluna, linha) {
   return add([
-    rect(TAMANHO_BLOCO, TAMANHO_BLOCO), // Trocar por: sprite("bloco")
+    sprite("tiles", { frame: 5 }), // Caixote de madeira
     pos(coluna * TAMANHO_BLOCO, linha * TAMANHO_BLOCO),
-    color(130, 80, 35),
-    outline(1, rgb(80, 45, 15)),
   ]);
 }
 
 export function criarBola(coluna, linha) {
   return add([
-    circle(7), // Trocar por: sprite("bola"),
+    sprite("tiles", { frame: 7 }), // Bola de esterco
     pos(coluna * TAMANHO_BLOCO + 8, linha * TAMANHO_BLOCO + 8),
     anchor("center"),
-    color(100, 60, 20),
   ]);
 }
 
 export function criarInimigo(coluna, linha) {
   return add([
-    //rect(TAMANHO_BLOCO, TAMANHO_BLOCO), // Trocar por: sprite("bemtevi")
-    sprite("bean", { width: TAMANHO_BLOCO, height: TAMANHO_BLOCO }),
+    sprite("tiles", { frame: 10 }), // Bem-te-vi
     pos(coluna * TAMANHO_BLOCO, linha * TAMANHO_BLOCO),
-    color(250, 80, 80),
   ]);
 }
 
 export function criarBesouro(coluna, linha) {
   return add([
-    sprite("bean", { width: TAMANHO_BLOCO, height: TAMANHO_BLOCO }),
+    sprite("tiles", { frame: 16 }), // Besouro
     pos(coluna * TAMANHO_BLOCO, linha * TAMANHO_BLOCO),
-    color(100, 200, 255), // Pinta o bonequinho de azul claro para representar o Besouro
   ]);
 }

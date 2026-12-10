@@ -3,6 +3,7 @@ import { FASES } from "./fases.js";
 import {
   TAMANHO_BLOCO,
   carregarImagens,
+  criarChao,
   criarParede,
   criarSaida,
   criarBlocoMovel,
@@ -15,7 +16,7 @@ kaplay({
   width: 256,
   height: 144,
   scale: 4,
-  background: [35, 45, 35],
+  background: [55, 85, 55],
   crisp: true,
 });
 
@@ -34,6 +35,8 @@ scene("jogo", (numeroDaFase = 0) => {
   for (let linha = 0; linha < mapaAtual.length; linha++) {
     for (let coluna = 0; coluna < mapaAtual[linha].length; coluna++) {
       const letra = mapaAtual[linha][coluna];
+
+      criarChao(coluna, linha);
 
       if (letra === "#") {
         listaParedes.push({
@@ -60,11 +63,15 @@ scene("jogo", (numeroDaFase = 0) => {
           visual: criarBola(coluna, linha),
         };
       } else if (letra === "E") {
+        const paredeEsquerda = mapaAtual[linha][coluna - 1] === "#";
+        const paredeDireita = mapaAtual[linha][coluna + 1] === "#";
+        const andaNaVertical = paredeEsquerda && paredeDireita;
+
         listaInimigos.push({
           coluna: coluna,
           linha: linha,
-          direcaoColuna: 1,
-          direcaoLinha: 1,
+          direcaoColuna: andaNaVertical ? 0 : 1,
+          direcaoLinha: andaNaVertical ? 1 : 0,
           visual: criarInimigo(coluna, linha),
         });
       } else if (letra === "P") {
@@ -118,6 +125,7 @@ scene("jogo", (numeroDaFase = 0) => {
         bola.coluna * TAMANHO_BLOCO + 8,
         bola.linha * TAMANHO_BLOCO + 8,
       );
+      bola.visual.play("bolaRolar");
     }
 
     if (oQueTemNaFrente === "bloco") {
@@ -147,36 +155,53 @@ scene("jogo", (numeroDaFase = 0) => {
       besouro.coluna * TAMANHO_BLOCO,
       besouro.linha * TAMANHO_BLOCO,
     );
+    besouro.visual.play("besouroAndar");
 
+    // Checa derrota se o besouro andar para cima do pássaro
+    if (
+      listaInimigos.some(
+        (ini) => ini.coluna === besouro.coluna && ini.linha === besouro.linha,
+      )
+    ) {
+      go("derrota", numeroDaFase);
+      return;
+    }
+
+    // Checa vitória
     if (bola.coluna === saida.coluna && bola.linha === saida.linha) {
       if (numeroDaFase + 1 < FASES.length) {
         go("jogo", numeroDaFase + 1);
       } else {
         go("vitoria");
       }
-      return;
     }
-
-    moverInimigos();
   }
 
   function moverInimigos() {
     for (let inimigo of listaInimigos) {
       let novaColuna = inimigo.coluna + inimigo.direcaoColuna;
+      let novaLinha = inimigo.linha + inimigo.direcaoLinha;
 
-      if (
-        verificarQuadrado(novaColuna, inimigo.linha) === "parede" ||
-        verificarQuadrado(novaColuna, inimigo.linha) === "bloco"
-      ) {
+      const bloqueado =
+        verificarQuadrado(novaColuna, novaLinha) === "parede" ||
+        verificarQuadrado(novaColuna, novaLinha) === "bloco";
+
+      if (bloqueado) {
         inimigo.direcaoColuna *= -1;
+        inimigo.direcaoLinha *= -1;
         novaColuna = inimigo.coluna + inimigo.direcaoColuna;
+        novaLinha = inimigo.linha + inimigo.direcaoLinha;
       }
 
       inimigo.coluna = novaColuna;
+      inimigo.linha = novaLinha;
       inimigo.visual.pos = vec2(
         inimigo.coluna * TAMANHO_BLOCO,
         inimigo.linha * TAMANHO_BLOCO,
       );
+
+      if (inimigo.direcaoColuna < 0) inimigo.visual.flipX = false;
+      if (inimigo.direcaoColuna > 0) inimigo.visual.flipX = true;
 
       const pegouBesouro =
         inimigo.coluna === besouro.coluna && inimigo.linha === besouro.linha;
@@ -211,14 +236,18 @@ scene("jogo", (numeroDaFase = 0) => {
 });
 
 scene("vitoria", () => {
-  add([text("Ovos seguros!", { size: 12 }), pos(128, 60), anchor("center")]);
+  add([
+    text("Ovos seguros, você ganhou!", { size: 12 }),
+    pos(128, 60),
+    anchor("center"),
+  ]);
   add([text("Aperte R", { size: 8 }), pos(128, 90), anchor("center")]);
   onKeyPress("r", () => go("jogo", 0));
 });
 
 scene("derrota", (numeroDaFase) => {
   add([
-    text("O Bem-te-vi te pegou!", { size: 12 }),
+    text("O Bem-te-vi pegou, você perdeu!", { size: 12 }),
     pos(128, 60),
     anchor("center"),
   ]);
